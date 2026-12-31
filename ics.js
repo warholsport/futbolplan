@@ -46,10 +46,10 @@ function parse(text){
  return {rows,skipped};
 }
 function plan(rows,events,start,end){
- const items=[],seen=new Set();let outside=0,duplicate=0;
+ const items=[],seen=new Set();let outside=0,duplicate=0;const keyOf=row=>row.uid?'uid:'+row.uid:'title:'+norm(row.title);const counts=new Map();for(const row of rows){const key=keyOf(row);counts.set(key,(counts.get(key)||0)+1)}
  for(const row of rows){
   if(row.date<start||row.date>end){outside++;continue}
-  const key=row.uid?'uid:'+row.uid:'title:'+norm(row.title);
+  const key=keyOf(row);if(counts.get(key)>1){duplicate++;continue}
   if(seen.has(key)){duplicate++;continue}seen.add(key);
   const hits=events.filter(e=>e.type!=='training'&&e.ics&&(row.uid&&e.ics.uid===row.uid||(!row.uid||!e.ics.uid)&&norm(e.ics.title)===norm(row.title)));
   const manual=events.filter(e=>e.type!=='training'&&!e.ics&&e.date===row.date&&e.time===row.time);
